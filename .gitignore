@@ -13,3 +13,6 @@ __pycache__/
 /videos/
 
 /src/KTH_pitch/
+
+/data/metadata/
+/data/sam3d_mesh_faces.npy

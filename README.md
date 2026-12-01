@@ -1,131 +1,95 @@
-# Markerless synchronization + dashboard data contract (prototype)
+# Markerless SAM — kinematics and kinetics
 
-These modules are **additive**, do not modify your GitHub repo, and do not redo SAM inference. They specifically replace the knee-lag alignment for future validation work and give the dashboard a measured-data source.
+This is the working repo for comparing SAM 3D reconstruction against Vicon during lunges. SAM inference is done separately. Here, I use the saved outputs to check synchronization, compare joint angles and work towards kinetic estimates.
+
+The main angle comparison now uses **matched geometric definitions on both systems**, calculated from the saved SAM keypoints and Vicon markers. The kinetics work is split into measured force-plate checks, exploratory total ground-reaction force (GRF) estimation and an OpenSim joint-moment workflow.
+
+This is still a research pipeline. A notebook finishing without an error does not mean the synchronization, anatomical definitions or kinetic estimates have been validated.
 
 ## Setup
 
-```bash
-python -m pip install numpy pandas matplotlib
-```
-
-## Independent synchronization
-
-Create `vicon_arm_sync.csv` from **raw Vicon** arm markers, with columns `time_ms` and `arm_raise` (same definition as video, ideally arm elevation relative to pelvis/body-up normalized by torso length). The existing SAM notebook saves `sam3d_sync_signal.csv` with `ts`, `arm_raise`.
-
-```python
-from synchronization import synchronize
-r = synchronize('sam3d_sync_signal.csv','vicon_arm_sync.csv',
-                output_json='results/sync.json', output_plot='results/sync.png')
-print(r)
-```
-
-Inspect `sync.png`. `status` is intentionally `review`, not automatically `pass`: a single peak cannot independently establish alignment confidence or drift.
-
-## Applying the offset
-
-Only to a **SAM-only angle CSV with raw video time_ms**, not to the notebook's combined, already-aligned `_joint_angles.csv` files:
-
-```python
-from synchronization import align_angle_csv
-align_angle_csv('sam_angles_raw.csv',r.shift_ms,'results/aligned_angles.csv')
-```
-
-If using existing `s11_lunge_cam1_joint_angles.csv`, **do not apply the shift again**. Regenerate the raw angle export from original `sam_df['ts']` and the SAM angles, with no Vicon columns, then run the synchronization step. To include Vicon reference in dashboard exports, interpolate the raw Vicon joint angles *after* independently aligning SAM, and retain NaN outside overlap.
-
-## Dashboard JSON adapter
-
-```python
-from dashboard_export import export_dashboard_payload
-export_dashboard_payload('results/aligned_angles.csv', 'results/dashboard.json',
-                         raw_npz='results/sam_raw.npz',
-                         sync_json='results/sync.json',
-                         subject='S11',trial='lunge_01',camera='cam1')
-```
-
-The NPZ is optional: if omitted, the export contains genuine angle traces only. To render a 3D avatar **without inventing landmarks**, export the true MHR keypoints from your current extraction into NPZ with columns matching `LANDMARKS`. `sam_raw.npz['time_ms']` must be the same sampled frames as the angle CSV. Do not mistake a skeleton from a single 3D coordinate system for a fully calibrated world-space reconstruction.
-
-**Existing Plotly visualizer integration:** its current `export_plotly_visualizer.py` assumes complete `joints3d`, a populated `mesh_vertices` and `kinetics` payload, so it will need guards for absent items and a 3D skeleton mode before reading this JSON. In particular, do not directly call the existing visualizer on a sparsely populated payload without adapting it. It currently expects a synthetic body and demonstrative kinetics. The export format intentionally never invents missing data.
-
-## Next changes in repository
-1. Update `comparison_engine.py` to take `sync.json` or aligned CSV and **delete knee-curve lag search**.
-2. Refactor `sam3d_pipeline.py` to preserve raw timestamps and choose columns `r_*_flex_geo` explicitly; do not replace missing angle channels with zeros.
-3. Adapt `export_plotly_visualizer.py` to render valid available joints/angles and hide kinetics until validated results exist.
-4. Keep Vicon marker-derived angles and the angle definitions matched, with raw vs static-calibrated metrics clearly labeled.
-
-Note: the repository's existing generic `vicon_parser.py` does not export the arm-raise synchronization signal, so you must generate it from Vicon `LHAND/RHAND`, `LCLAVLAT/RCLAVLAT`, `LASI/RASI` (or your declared marker set) prior to `synchronize()`.
-
-## Comparison engine v2 (new)
-
-Unlike the old `comparison_engine.py`, this module **never derives a time lag by optimizing knee angle correlation**. It uses an independently generated synchronization JSON from `synchronization.py`, interpolates Vicon angle data onto the shifted SAM clock, and exports a reusable `aligned_angles.csv`, `validation_metrics.csv`, `validation_summary.json`, and `angle_comparison.png`.
-
-Recommended (independent inputs, all times in **milliseconds from recording start**):
+From the repository root:
 
 ```bash
-python comparison_engine.py \
-  --angles results/s11_lunge_cam1_sam_raw_angles.csv \
-  --sync-json results/s11_cam1_sync.json \
-  --vicon-csv results/s11_lunge_01_vicon_angles.csv \
-  --subject S11 --trial lunge_01 --camera cam1 \
-  --output results/S11/lunge_01/cam1
-
-python -m src.comparison_engine \
-  --angles data/s9_lunge_cam2_joint_angles.csv \
-  --allow-legacy-embedded-reference \
-  --subject S9 \
-  --trial lunge_01 \
-  --camera cam2 \
-  --output results/S9/lunge_01/cam2
-
-python -m src.comparison_engine \
-  --angles lunge_sam_out/s9_lunge_cam0_joint_angles.csv \  
-  --sync-json results/S9/lunge_01/cam0/sync.json \
-  --vicon-csv lunge_sam_out/S9_lunge_0_1.c3d \            
-  --output results/S9/lunge_01/cam0/validation/right \
-  --subject S9 \
-  --trial lunge_01 \
-  --camera cam0 \
-  --side right
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
 
-Required SAM input columns: `time_ms`, and any of `r_hip_flex_geo`, `r_knee_flex_geo`, `r_ankle_flex_geo`, `_euler` variants; legacy `_smooth` variants are recognized for exploratory comparison. Required Vicon CSV: `time_ms` and one or more `vicon_hip_flex`, `vicon_knee_flex`, `vicon_ankle_flex` columns. The Vicon angle definition and video/Vicon clock origins must be checked separately. The sync module returns a candidate shift with `status=review`; do not interpret it as an automatic pass.
+Run the notebooks from the repository root or `notebooks/`. Check the subject, trial, cameras and input paths before running each one. They currently contain settings for different recordings, so changing one notebook does not configure the others.
 
-An exploratory adapter for the **existing, pre-aligned repo CSV** is:
+OpenSim is only needed for `03_joint_kinetics.ipynb`. It is not installed by the pip requirements. Install it in the environment used by that notebook, using conda:
 
 ```bash
-python comparison_engine.py \
-  --angles s11_lunge_cam0_joint_angles.csv \
-  --allow-legacy-embedded-reference \
-  --subject S11 --trial lunge_01 --camera cam0 \
-  --output results/S11/lunge_01/cam0_legacy
+conda install -c opensim-org -c conda-forge opensim=4.6
 ```
 
-The legacy mode cannot verify that prior synchronization is independent, nor can it reconstruct geometric angles that were not exported. Do not pass `--sync-json` with already-aligned input; the module will reject it.
+Use a Jupyter kernel from that environment and check that `import opensim` works there.
 
-Once `aligned_angles.csv` exists, create the dashboard data payload:
+## Local data
 
+Keep the original recording exports in `lunge_sam_out/`. The main trial layout is:
 
-```python
-from dashboard_export import export_dashboard_payload
-export_dashboard_payload('results/S11/lunge_01/cam1/aligned_angles.csv',
-                         'results/S11/lunge_01/cam1/dashboard.json',
-                         raw_npz='results/S11/lunge_01/cam1/sam_raw.npz',
-                         sync_json='results/s11_cam1_sync.json',
-                         subject='S11',trial='lunge_01',camera='cam1')
+```text
+lunge_sam_out/
+  S9/
+    lunge_01/
+      s9_lunge_0_1.c3d
+      <camera-specific SAM raw NPZ and synchronization CSVs>
+      <MediaPipe synchronization CSVs, where available>
+results/
+  S9/
+    lunge_01/
+      cam0/sync_candidate.json
+      cam1/sync_candidate.json
+      validation_matched_geometry/
+      kinetics/
+      kinetics_validation/registered_com_grf/
 ```
 
-# Legacy
-python - <<'PY'
-from dashboard_export import export_dashboard_payload
+Some notebooks also recognise older flat export paths. Use the filename lookup in the notebook when arranging a recording; the different stages do not all expect the same export format.
 
-export_dashboard_payload(
-    "results/S11/lunge_01/cam0_legacy/aligned_angles.csv",
-    "results/S11/lunge_01/cam0_legacy/dashboard.json",
-    subject="S11",
-    trial="lunge_01",
-    camera="cam0"
-)
-PY
+The matched-angle workflow needs NPZ exports containing `keypoints3d`, `keypoint_names`, `frame_index` and original video-clock `time_ms`. Video synchronization signals use `ts` in milliseconds. Vicon uses its recording-relative clock, whose origin must match the one used for synchronization.
 
-The current legacy Plotly visualizer must still be adapted to sparse keypoints and absent kinetics. `comparison_engine_v2.py` does **not** compute inverse-dynamics moments or forces.
+The GRF notebook reads body mass and height from `data/metadata/subjects.csv`, with columns `subject`, `mass_kg` and `height_m`. Use measured subject metadata.
 
-Test the implementation with `python test_comparison_engine.py`.
+## Notebook workflow
+
+The notebook numbers are historical. For angle validation, run **01 → 02 as needed → 04**. For kinetics, start with **03_kinetics**, then use the total-GRF or OpenSim notebook for the relevant analysis.
+
+### 01 — Synchronization
+
+[`01_synchronisation.ipynb`](notebooks/01_synchronisation.ipynb) extracts the Vicon arm-elevation reference and compares it with the SAM and MediaPipe arm signals for each camera.
+
+Each source writes its own `sync_candidate_sam.json/png` or `sync_candidate_mediapipe.json/png`. Inspect both, then set `SELECTED_SOURCE` explicitly for each camera. The selection cell writes the chosen result to `results/<subject>/<trial>/<camera>/sync_candidate.json`. Leaving the selection as `None` preserves an existing canonical candidate.
+
+Selection still leaves `status='review'`. Check that both systems detected the same physical event, then check a second shared event where possible for clock drift. Do not choose a shift because it makes the joint-angle curves agree.
+
+There is a separate S1 path for manually identified first-knee-bend timestamps. This needs its own event and timing review; it is not automatic arm-raise synchronization.
+
+### 02 — Kinematics inspection
+
+[`02_kinematics.ipynb`](notebooks/02_kinematics.ipynb) inspects the saved arrays and original-timebase SAM angle exports. It includes bilateral plots: left is red, right is green. Missing left-side measurements are reported rather than replaced with right-side values.
+
+This notebook does not synchronize or calibrate the angles against Vicon. Check the configuration again in the bilateral plotting cell, which currently has its own subject settings.
+
+### 04 — Matched geometric angle validation
+
+[`04_validation.ipynb`](notebooks/04_validation.ipynb) is the current angle-validation notebook. It recomputes the SAM angles directly from the raw NPZ and compares both legs against Vicon angles calculated with the same mathematical definitions:
+
+- Hip: unsigned sagittal trunk–thigh separation.
+- Knee: sagittal knee flexion.
+- Ankle: signed sagittal dorsiflexion proxy using the heel-to-toe axis.
+
+SAM calculations use `src/joint_angle_geometry.py`. Vicon calculations use `src/vicon_parser.py`, with Harrington hip-joint-centre estimates and medial/lateral midpoint knee and ankle centres.
+
+The notebook reuses the existing camera-specific shift once: `time_ms_aligned = time_ms + shift_ms`. It does not fit a new lag, subtract a bias or apply a 90° correction. Reference interpolation excludes unsupported ranges and substantial gaps.
+
+Outputs go to `results/<subject>/<trial>/validation_matched_geometry/`. These include matched SAM angle CSVs, per-camera aligned trajectories, per-camera and combined `validation_metrics_matched_bilateral.csv`, plots and `validation_manifest.json`.
+
+Metrics include RMSE, MAE, bias, correlation, range-of-motion error and peak errors. A global peak can select different repetitions in the two signals, so inspect peak-time errors before interpreting them.
+
+**Matching the formulas does not make the landmarks anatomically identical.** These are geometric proxies, not native clinical 3D Cardan angles. Synchronization marked `review` means the comparison remains exploratory.
+
+`04_validation_old.ipynb` retains the earlier CSV-based workflow and diagnostics. Use the current notebook for the matched-keypoint comparison.
