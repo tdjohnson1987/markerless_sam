@@ -1,0 +1,81 @@
+subject,trial,camera,side,joint,method,filtering,sync_status,foot_map_source,rmse_deg,mae_deg,bias_deg,n_samples
+S5,lunge_01,cam0,left,hip,SAM keypoints,raw,review,,17.899,9.715,6.441,247
+S5,lunge_01,cam0,left,hip,SAM keypoints,smoothed,review,,17.495,9.549,6.439,247
+S5,lunge_01,cam0,left,hip,SAM MHR centres,raw,review,,17.899,9.715,6.441,247
+S5,lunge_01,cam0,left,hip,SAM MHR centres,smoothed,review,,17.495,9.549,6.439,247
+S5,lunge_01,cam0,left,hip,SAM mesh surface,raw,review,,20.255,11.294,8.928,247
+S5,lunge_01,cam0,left,hip,SAM mesh surface,smoothed,review,,19.931,11.221,8.922,247
+S5,lunge_01,cam0,right,hip,SAM keypoints,raw,review,,25.481,12.229,11.641,247
+S5,lunge_01,cam0,right,hip,SAM keypoints,smoothed,review,,25.225,12.122,11.639,247
+S5,lunge_01,cam0,right,hip,SAM MHR centres,raw,review,,25.481,12.229,11.641,247
+S5,lunge_01,cam0,right,hip,SAM MHR centres,smoothed,review,,25.225,12.122,11.639,247
+S5,lunge_01,cam0,right,hip,SAM mesh surface,raw,review,,28.752,16.505,15.02,247
+S5,lunge_01,cam0,right,hip,SAM mesh surface,smoothed,review,,28.53,16.401,15.014,247
+S5,lunge_01,cam0,left,knee,SAM keypoints,raw,review,,23.495,12.924,11.686,247
+S5,lunge_01,cam0,left,knee,SAM keypoints,smoothed,review,,23.167,12.832,11.687,247
+S5,lunge_01,cam0,left,knee,SAM MHR centres,raw,review,,23.45,12.842,11.595,247
+S5,lunge_01,cam0,left,knee,SAM MHR centres,smoothed,review,,23.12,12.746,11.596,247
+S5,lunge_01,cam0,left,knee,SAM mesh surface,raw,review,,28.354,21.751,20.885,247
+S5,lunge_01,cam0,left,knee,SAM mesh surface,smoothed,review,,28.102,21.634,20.885,247
+S5,lunge_01,cam0,right,knee,SAM keypoints,raw,review,,24.416,15.059,15.036,247
+S5,lunge_01,cam0,right,knee,SAM keypoints,smoothed,review,,24.207,15.021,15.017,247
+S5,lunge_01,cam0,right,knee,SAM MHR centres,raw,review,,24.552,15.102,15.081,247
+S5,lunge_01,cam0,right,knee,SAM MHR centres,smoothed,review,,24.343,15.065,15.062,247
+S5,lunge_01,cam0,right,knee,SAM mesh surface,raw,review,,29.611,23.758,23.758,247
+S5,lunge_01,cam0,right,knee,SAM mesh surface,smoothed,review,,29.446,23.739,23.739,247
+S5,lunge_01,cam0,left,ankle,SAM keypoints,raw,review,,12.22,9.4,8.773,247
+S5,lunge_01,cam0,left,ankle,SAM keypoints,smoothed,review,,11.994,9.126,8.779,247
+S5,lunge_01,cam0,left,ankle,SAM MHR centres,raw,review,,12.124,9.307,8.682,247
+S5,lunge_01,cam0,left,ankle,SAM MHR centres,smoothed,review,,11.893,9.028,8.688,247
+S5,lunge_01,cam0,left,ankle,SAM mesh surface,raw,review,,13.372,10.895,10.257,247
+S5,lunge_01,cam0,left,ankle,SAM mesh surface,smoothed,review,,13.179,10.655,10.262,247
+S5,lunge_01,cam0,left,ankle,SAM mesh-foot hybrid,raw,review,,11.153,8.059,6.976,247
+S5,lunge_01,cam0,left,ankle,SAM mesh-foot hybrid,smoothed,review,,10.914,7.834,6.981,247
+S5,lunge_01,cam0,right,ankle,SAM keypoints,raw,review,,11.359,8.241,4.15,247
+S5,lunge_01,cam0,right,ankle,SAM keypoints,smoothed,review,,11.126,8.074,4.147,247
+S5,lunge_01,cam0,right,ankle,SAM MHR centres,raw,review,,11.675,8.495,4.195,247
+S5,lunge_01,cam0,right,ankle,SAM MHR centres,smoothed,review,,11.435,8.328,4.193,247
+S5,lunge_01,cam0,right,ankle,SAM mesh surface,raw,review,provisional,12.531,9.792,6.196,247
+S5,lunge_01,cam0,right,ankle,SAM mesh surface,smoothed,review,provisional,12.317,9.653,6.193,247
+S5,lunge_01,cam0,right,ankle,SAM mesh-foot hybrid,raw,review,provisional,10.867,7.501,2.978,247
+S5,lunge_01,cam0,right,ankle,SAM mesh-foot hybrid,smoothed,review,provisional,10.635,7.317,2.975,247
+S5,lunge_01,cam1,left,hip,SAM keypoints,raw,review,,3.598,2.624,0.501,235
+S5,lunge_01,cam1,left,hip,SAM keypoints,smoothed,review,,3.359,2.452,0.498,235
+S5,lunge_01,cam1,left,hip,SAM MHR centres,raw,review,,3.598,2.624,0.501,235
+S5,lunge_01,cam1,left,hip,SAM MHR centres,smoothed,review,,3.359,2.452,0.498,235
+S5,lunge_01,cam1,left,hip,SAM mesh surface,raw,review,,9.612,8.525,8.16,235
+S5,lunge_01,cam1,left,hip,SAM mesh surface,smoothed,review,,9.532,8.48,8.158,235
+S5,lunge_01,cam1,right,hip,SAM keypoints,raw,review,,7.324,6.561,3.379,235
+S5,lunge_01,cam1,right,hip,SAM keypoints,smoothed,review,,7.228,6.488,3.376,235
+S5,lunge_01,cam1,right,hip,SAM MHR centres,raw,review,,7.324,6.561,3.379,235
+S5,lunge_01,cam1,right,hip,SAM MHR centres,smoothed,review,,7.228,6.488,3.376,235
+S5,lunge_01,cam1,right,hip,SAM mesh surface,raw,review,,13.317,12.003,11.211,235
+S5,lunge_01,cam1,right,hip,SAM mesh surface,smoothed,review,,13.236,11.946,11.206,235
+S5,lunge_01,cam1,left,knee,SAM keypoints,raw,review,,10.609,9.565,9.251,235
+S5,lunge_01,cam1,left,knee,SAM keypoints,smoothed,review,,10.447,9.464,9.25,235
+S5,lunge_01,cam1,left,knee,SAM MHR centres,raw,review,,10.629,9.583,9.286,235
+S5,lunge_01,cam1,left,knee,SAM MHR centres,smoothed,review,,10.465,9.486,9.285,235
+S5,lunge_01,cam1,left,knee,SAM mesh surface,raw,review,,19.795,18.903,18.903,235
+S5,lunge_01,cam1,left,knee,SAM mesh surface,smoothed,review,,19.717,18.903,18.903,235
+S5,lunge_01,cam1,right,knee,SAM keypoints,raw,review,,11.854,9.968,9.915,235
+S5,lunge_01,cam1,right,knee,SAM keypoints,smoothed,review,,11.781,9.932,9.911,235
+S5,lunge_01,cam1,right,knee,SAM MHR centres,raw,review,,11.791,9.933,9.885,235
+S5,lunge_01,cam1,right,knee,SAM MHR centres,smoothed,review,,11.719,9.897,9.881,235
+S5,lunge_01,cam1,right,knee,SAM mesh surface,raw,review,,20.566,19.48,19.48,235
+S5,lunge_01,cam1,right,knee,SAM mesh surface,smoothed,review,,20.525,19.476,19.476,235
+S5,lunge_01,cam1,left,ankle,SAM keypoints,raw,review,,10.843,9.115,8.647,235
+S5,lunge_01,cam1,left,ankle,SAM keypoints,smoothed,review,,10.715,9.006,8.645,235
+S5,lunge_01,cam1,left,ankle,SAM MHR centres,raw,review,,10.86,9.129,8.682,235
+S5,lunge_01,cam1,left,ankle,SAM MHR centres,smoothed,review,,10.731,9.016,8.68,235
+S5,lunge_01,cam1,left,ankle,SAM mesh surface,raw,review,,12.14,10.39,9.997,235
+S5,lunge_01,cam1,left,ankle,SAM mesh surface,smoothed,review,,12.032,10.293,9.996,235
+S5,lunge_01,cam1,left,ankle,SAM mesh-foot hybrid,raw,review,,9.457,7.759,6.757,235
+S5,lunge_01,cam1,left,ankle,SAM mesh-foot hybrid,smoothed,review,,9.321,7.634,6.756,235
+S5,lunge_01,cam1,right,ankle,SAM keypoints,raw,review,,7.692,4.651,2.053,235
+S5,lunge_01,cam1,right,ankle,SAM keypoints,smoothed,review,,7.5,4.524,2.052,235
+S5,lunge_01,cam1,right,ankle,SAM MHR centres,raw,review,,7.809,4.741,2.024,235
+S5,lunge_01,cam1,right,ankle,SAM MHR centres,smoothed,review,,7.613,4.607,2.023,235
+S5,lunge_01,cam1,right,ankle,SAM mesh surface,raw,review,provisional,8.055,5.427,4.004,235
+S5,lunge_01,cam1,right,ankle,SAM mesh surface,smoothed,review,provisional,7.885,5.335,4.003,235
+S5,lunge_01,cam1,right,ankle,SAM mesh-foot hybrid,raw,review,provisional,7.122,4.574,0.74,235
+S5,lunge_01,cam1,right,ankle,SAM mesh-foot hybrid,smoothed,review,provisional,6.923,4.452,0.739,235
