@@ -101,15 +101,22 @@ def export_paired_sam_trc(
     foot_parts = ("foot", "talocrural", "subtalar", "transversetarsal", "ball")
     for side in ("l", "r"):
         for segment, joints, targets in (
+            ("thigh", [f"{side}_upleg"], ("hip",)),
             ("shank", [f"{side}_lowleg"], ("knee", "ankle")),
             ("foot", [f"{side}_{part}" for part in foot_parts], ("heel", "toe")),
         ):
-            joint_ids = np.flatnonzero(np.isin(joint_names, joints))
+            columns = [names.index(f"{side}_{target}") for target in targets
+                       if f"{side}_{target}" in names]
+            if not columns:
+                continue
+            if segment == "thigh":
+                joint_ids = np.flatnonzero(np.char.startswith(joint_names, f"{side}_upleg"))
+            else:
+                joint_ids = np.flatnonzero(np.isin(joint_names, joints))    
             membership = np.sum(np.where(np.isin(indices, joint_ids), weights, 0), axis=1)
             ids = np.flatnonzero(membership >= 0.5)
             if len(ids) < 3:
                 raise ValueError(f"No usable MHR cluster for {side} {segment}. Check template joint names.")
-            columns = [names.index(f"{side}_{target}") for target in targets]
             clusters[f"{side}_{segment}"] = (ids, columns)
 
     candidate_rows = np.asarray(train_ids, dtype=int)
